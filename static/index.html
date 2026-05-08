@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediCare AI — Your Health Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --mint:        #d4f5e9;
+    --mint-soft:   #edfaf4;
+    --teal:        #1a9e7a;
+    --teal-dark:   #0f7a5c;
+    --teal-glow:   #20c997;
+    --blush:       #ffe8ec;
+    --rose:        #e85d7a;
+    --cream:       #fdfaf6;
+    --warm-white:  #fff9f4;
+    --text:        #1a2332;
+    --text-soft:   #4a5568;
+    --text-muted:  #8a9bb0;
+    --border:      #e2ece7;
+    --shadow-sm:   0 2px 8px rgba(26,158,122,0.08);
+    --shadow-md:   0 8px 32px rgba(26,158,122,0.12);
+    --shadow-lg:   0 20px 60px rgba(26,158,122,0.16);
+    --radius:      20px;
+    --radius-sm:   12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 800px 600px at 0% 0%, rgba(212,245,233,0.6) 0%, transparent 60%),
+      radial-gradient(ellipse 600px 800px at 100% 100%, rgba(255,232,236,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse 400px 400px at 50% 50%, rgba(237,250,244,0.3) 0%, transparent 60%);
+    z-index: 0;
+    pointer-events: none;
+    animation: bgShift 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgShift {
+    from { opacity: 0.8; }
+    to   { opacity: 1; }
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(60px);
+    animation: float linear infinite;
+    opacity: 0.35;
+  }
+  .orb-1 { width: 300px; height: 300px; background: radial-gradient(circle, #a8edcf, #d4f5e9); top: -80px; left: -80px; animation-duration: 20s; animation-direction: alternate; }
+  .orb-2 { width: 200px; height: 200px; background: radial-gradient(circle, #ffd6de, #ffe8ec); bottom: 100px; right: -60px; animation-duration: 15s; animation-direction: alternate-reverse; }
+  .orb-3 { width: 150px; height: 150px; background: radial-gradient(circle, #b0e8d4, #ccf2e5); top: 40%; left: 10%; animation-duration: 25s; }
+
+  @keyframes float {
+    0%   { transform: translate(0,0) scale(1); }
+    33%  { transform: translate(20px,-30px) scale(1.05); }
+    66%  { transform: translate(-15px,20px) scale(0.97); }
+    100% { transform: translate(10px,-10px) scale(1.02); }
+  }
+
+  /* Layout */
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 0 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0 14px;
+    border-bottom: 1px solid rgba(26,158,122,0.12);
+    flex-shrink: 0;
+    gap: 12px;
+  }
+
+  .logo-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-glow) 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 16px rgba(26,158,122,0.3), 0 0 0 3px rgba(212,245,233,0.8);
+    animation: pulse-logo 3s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse-logo {
+    0%, 100% { box-shadow: 0 4px 16px rgba(26,158,122,0.3), 0 0 0 3px rgba(212,245,233,0.8); }
+    50%       { box-shadow: 0 4px 24px rgba(26,158,122,0.5), 0 0 0 6px rgba(212,245,233,0.5); }
+  }
+
+  .logo-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--teal-dark);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text p {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--mint-soft);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--teal);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--teal-glow);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+  }
+
+  .btn-icon {
+    width: 38px; height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+    color: var(--text-soft);
+  }
+
+  .btn-icon:hover { background: var(--mint); border-color: var(--teal); transform: translateY(-1px); }
+
+  /* Quick topics */
+  .quick-topics {
+    display: flex;
+    gap: 8px;
+    padding: 12px 0 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .quick-topics::-webkit-scrollbar { display: none; }
+
+  .topic-chip {
+    white-space: nowrap;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .topic-chip:hover {
+    background: var(--mint);
+    border-color: var(--teal);
+    color: var(--teal-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Messages area */
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .messages-area::-webkit-scrollbar { width: 4px; }
+  .messages-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Welcome card */
+  .welcome-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    animation: slideUp 0.6s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .welcome-emoji {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 12px;
+    animation: bounceIn 0.8s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+  }
+
+  @keyframes bounceIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .welcome-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--teal-dark);
+    margin-bottom: 8px;
+  }
+
+  .welcome-card p {
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 500px;
+    margin: 0 auto 20px;
+  }
+
+  .disclaimer {
+    background: var(--blush);
+    border: 1px solid rgba(232,93,122,0.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.72rem;
+    color: var(--rose);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    text-align: left;
+  }
+
+  /* Message bubbles */
+  .message {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    animation: slideUp 0.4s cubic-bezier(0.22,1,0.36,1) forwards;
+    max-width: 82%;
+  }
+
+  .message.user { align-self: flex-end; flex-direction: row-reverse; max-width: 72%; }
+  .message.assistant { align-self: flex-start; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .avatar.ai {
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-glow) 100%);
+    box-shadow: 0 3px 12px rgba(26,158,122,0.3);
+  }
+
+  .avatar.user-av {
+    background: linear-gradient(135deg, #667eea 0%, #a78bfa 100%);
+    box-shadow: 0 3px 12px rgba(102,126,234,0.3);
+  }
+
+  .bubble {
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    line-height: 1.65;
+    font-size: 0.9rem;
+    position: relative;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  .message.assistant .bubble {
+    background: white;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 6px;
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+  }
+
+  .message.user .bubble {
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-glow) 100%);
+    color: white;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 4px 16px rgba(26,158,122,0.25);
+  }
+
+  .bubble-meta {
+    font-size: 0.67rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+    display: block;
+  }
+
+  .message.user .bubble-meta { text-align: right; color: rgba(255,255,255,0.65); }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    animation: slideUp 0.4s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+
+  .typing-dots {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    border-bottom-left-radius: 6px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--teal-glow);
+    animation: dotBounce 1.4s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+    30%          { transform: translateY(-8px); opacity: 1; }
+  }
+
+  /* Emergency banner */
+  .emergency-banner {
+    background: linear-gradient(135deg, #fff0f0, #ffe4e4);
+    border: 1.5px solid rgba(232,93,122,0.3);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: #c0392b;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+  }
+
+  /* Input area */
+  .input-area {
+    flex-shrink: 0;
+    padding: 12px 0 18px;
+    border-top: 1px solid rgba(26,158,122,0.1);
+  }
+
+  .input-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 10px 10px 18px;
+    box-shadow: var(--shadow-md);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-wrapper:focus-within {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 4px rgba(26,158,122,0.1), var(--shadow-md);
+  }
+
+  #messageInput {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: transparent;
+    max-height: 120px;
+    min-height: 22px;
+    line-height: 1.5;
+    scrollbar-width: thin;
+  }
+
+  #messageInput::placeholder { color: var(--text-muted); }
+
+  .send-btn {
+    width: 42px; height: 42px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-glow) 100%);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(26,158,122,0.3);
+  }
+
+  .send-btn:hover:not(:disabled) {
+    transform: scale(1.05) translateY(-1px);
+    box-shadow: 0 6px 18px rgba(26,158,122,0.4);
+  }
+
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .input-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px 0;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  /* Markdown-like styling inside bubbles */
+  .bubble strong { font-weight: 600; color: var(--teal-dark); }
+  .message.user .bubble strong { color: white; }
+  .bubble ul { margin: 8px 0 8px 16px; }
+  .bubble li { margin-bottom: 3px; }
+  .bubble p { margin-bottom: 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  /* Scrollbar styling */
+  .messages-area::-webkit-scrollbar { width: 3px; }
+
+  @media (max-width: 600px) {
+    .message { max-width: 90%; }
+    .message.user { max-width: 88%; }
+    .logo-text p { display: none; }
+    .status-badge span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-group">
+      <div class="logo-icon">🩺</div>
+      <div class="logo-text">
+        <h1>MediCare AI</h1>
+        <p>Your Health Companion</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        <span>AI Online</span>
+      </div>
+      <button class="btn-icon" onclick="clearChat()" title="Clear chat">🗑️</button>
+      <button class="btn-icon" onclick="checkHealth()" title="Check connection">🔗</button>
+    </div>
+  </div>
+
+  <!-- Quick topics -->
+  <div class="quick-topics" id="quickTopics">
+    <div class="topic-chip" onclick="sendQuick('I have a headache and fever. What should I do?')">🤕 Headache & Fever</div>
+    <div class="topic-chip" onclick="sendQuick('What are good habits for heart health?')">❤️ Heart Health</div>
+    <div class="topic-chip" onclick="sendQuick('How can I improve my sleep quality?')">😴 Better Sleep</div>
+    <div class="topic-chip" onclick="sendQuick('What are signs of diabetes I should watch for?')">🩸 Diabetes Signs</div>
+    <div class="topic-chip" onclick="sendQuick('Give me tips for managing stress and anxiety')">🧠 Mental Wellness</div>
+    <div class="topic-chip" onclick="sendQuick('What vaccines are recommended for adults?')">💉 Vaccines</div>
+    <div class="topic-chip" onclick="sendQuick('How much water should I drink daily?')">💧 Hydration</div>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-area" id="messagesArea">
+    <div class="welcome-card" id="welcomeCard">
+      <span class="welcome-emoji">🌿</span>
+      <h2>Hello, I'm MediCare AI</h2>
+      <p>
+        Your compassionate health companion — here to answer questions, offer wellness guidance, and help you navigate your health journey with care and clarity.
+      </p>
+      <div class="disclaimer">
+        <span>⚠️</span>
+        <span>I provide general health information only. Always consult a qualified doctor for diagnosis or treatment. In emergencies, call <strong>112</strong> immediately.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency reminder -->
+  <div class="emergency-banner">
+    🚨 Emergency? Call <strong>&nbsp;112&nbsp;</strong> (India) or local emergency services immediately.
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-wrapper">
+      <textarea
+        id="messageInput"
+        placeholder="Ask me about symptoms, wellness, nutrition, medications..."
+        rows="1"
+        onkeydown="handleKeyDown(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+    <div class="input-footer">
+      <span>Powered by Ollama · LLaMA · Local AI</span>
+      <span id="msgCount">0 messages</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let sessionId = null;
+  let messageCount = 0;
+  let isLoading = false;
+
+  async function initSession() {
+    try {
+      const res = await fetch('/api/session/new', { method: 'POST' });
+      const data = await res.json();
+      sessionId = data.session_id;
+    } catch (e) {
+      sessionId = 'local-' + Date.now();
+    }
+  }
+
+  function formatTime(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function parseMarkdown(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^• (.+)/gm, '<li>$1</li>')
+      .replace(/^- (.+)/gm, '<li>$1</li>')
+      .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/^(.+)$/gm, (m) => m.startsWith('<') ? m : m)
+      .replace(/\n/g, '<br>');
+  }
+
+  function appendMessage(role, content, timestamp) {
+    const area = document.getElementById('messagesArea');
+    const welcome = document.getElementById('welcomeCard');
+    if (welcome) welcome.remove();
+
+    const wrap = document.createElement('div');
+    wrap.className = `message ${role}`;
+
+    const avatarHTML = role === 'assistant'
+      ? '<div class="avatar ai">🩺</div>'
+      : '<div class="avatar user-av">👤</div>';
+
+    const bubbleContent = role === 'assistant' ? parseMarkdown(content) : escapeHTML(content);
+
+    wrap.innerHTML = `
+      ${avatarHTML}
+      <div>
+        <div class="bubble">${bubbleContent}</div>
+        <span class="bubble-meta">${formatTime(timestamp)}</span>
+      </div>
+    `;
+
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+    messageCount++;
+    document.getElementById('msgCount').textContent = `${messageCount} messages`;
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function showTyping() {
+    const area = document.getElementById('messagesArea');
+    const el = document.createElement('div');
+    el.className = 'typing-indicator';
+    el.id = 'typingIndicator';
+    el.innerHTML = `
+      <div class="avatar ai">🩺</div>
+      <div class="typing-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    `;
+    area.appendChild(el);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  // ── Startup health polling ──────────────────────────────────
+  let ollamaReady = false;
+
+  async function pollOllamaReady() {
+    const banner = document.getElementById('startupBanner');
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      try {
+        const r = await fetch('/api/health');
+        const d = await r.json();
+        if (d.ollama === 'connected') {
+          ollamaReady = true;
+          if (banner) banner.remove();
+          return;
+        }
+      } catch(e) {}
+    }
+    if (banner) banner.textContent = '⚠️ Ollama is taking longer than expected. Check that Ollama is installed.';
+  }
+
+  async function checkOllamaOnLoad() {
+    try {
+      const r = await fetch('/api/health');
+      const d = await r.json();
+      if (d.ollama === 'connected') { ollamaReady = true; return; }
+    } catch(e) {}
+    // Show startup banner and begin polling
+    const area = document.getElementById('messagesArea');
+    const el = document.createElement('div');
+    el.id = 'startupBanner';
+    el.style.cssText = `
+      background: linear-gradient(135deg,#fff8e1,#fffde7);
+      border: 1.5px solid #ffe082;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.83rem;
+      color: #6d4c00;
+      display: flex; align-items: center; gap: 10px;
+      animation: slideUp .4s ease forwards;
+    `;
+    el.innerHTML = '<span style="font-size:1.3rem">⏳</span><span><strong>MediCare AI is starting up…</strong><br>Ollama is launching in the background. This takes ~10–20 seconds on first run.</span>';
+    area.insertBefore(el, area.firstChild);
+    pollOllamaReady();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const msg = input.value.trim();
+    if (!msg || isLoading) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
+
+    appendMessage('user', msg, null);
+    showTyping();
+
+    const trySend = async (attempt) => {
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId, message: msg })
+        });
+        const data = await res.json();
+
+        if (data.starting && attempt < 5) {
+          // Ollama still booting — retry after 4 seconds
+          await new Promise(r => setTimeout(r, 4000));
+          return trySend(attempt + 1);
+        }
+
+        hideTyping();
+
+        if (data.error) {
+          appendMessage('assistant', `⚠️ ${data.error}`, null);
+        } else {
+          ollamaReady = true;
+          const banner = document.getElementById('startupBanner');
+          if (banner) banner.remove();
+          appendMessage('assistant', data.reply, data.timestamp);
+        }
+      } catch (e) {
+        hideTyping();
+        appendMessage('assistant', '⚠️ Network error. Check that the Flask server is running.', null);
+      }
+    };
+
+    await trySend(0);
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+
+  function sendQuick(text) {
+    const input = document.getElementById('messageInput');
+    input.value = text;
+    sendMessage();
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  async function clearChat() {
+    if (!confirm('Clear chat history?')) return;
+    try { await fetch(`/api/clear/${sessionId}`, { method: 'DELETE' }); } catch(e) {}
+    const area = document.getElementById('messagesArea');
+    area.innerHTML = `
+      <div class="welcome-card" id="welcomeCard">
+        <span class="welcome-emoji">🌿</span>
+        <h2>Hello, I'm MediCare AI</h2>
+        <p>Your compassionate health companion — here to answer questions, offer wellness guidance, and help you navigate your health journey with care and clarity.</p>
+        <div class="disclaimer">
+          <span>⚠️</span>
+          <span>I provide general health information only. Always consult a qualified doctor for diagnosis or treatment. In emergencies, call <strong>112</strong> immediately.</span>
+        </div>
+      </div>
+    `;
+    messageCount = 0;
+    document.getElementById('msgCount').textContent = '0 messages';
+  }
+
+  async function checkHealth() {
+    try {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      const models = data.models && data.models.length ? data.models.join(', ') : 'none found';
+      alert(`Server: ${data.status}\nOllama: ${data.ollama}\nModels: ${models}`);
+    } catch(e) {
+      alert('Server appears to be offline.');
+    }
+  }
+
+  initSession();
+  checkOllamaOnLoad();
+  document.getElementById('messageInput').focus();
+</script>
+</body>
+</html>
